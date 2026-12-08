@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0a0a0c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Souffleur">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
 <meta name="description" content="Souffleur – dein persönlicher Begleiter auf der Bühne. Ein Projekt von Kirkows Corner.">
 <title>Souffleur – Kirkows Corner</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
@@ -353,6 +359,13 @@ try {
 } catch(e) {
   var pp=document.getElementById("paypal-container-XT3EAL96FRVJN");
   if(pp)pp.textContent="Der PayPal-Button konnte gerade nicht geladen werden. Bitte später erneut versuchen.";
+}
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("./sw.js").catch(function (err) {
+      console.warn("Service Worker konnte nicht registriert werden:", err);
+    });
+  });
 }
 </script>
 </body>
