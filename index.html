@@ -4,11 +4,18 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Souffleur – dein persönlicher Begleiter auf der Bühne. Ein Projekt von Kirkows Corner.">
+
+  <meta name="description" content="Souffleur – dein persönlicher Begleiter auf der Bühne. Ein kostenloses Projekt von Kirkows Corner.">
+
   <title>Souffleur | Kirkows Corner</title>
 
+  <!-- PayPal SDK -->
+  <script src="https://www.paypal.com/sdk/js?client-id=BAAJVmvePWM5-nxzHY4UPv1onsYgKFn8Ws2M6hmzs5ArgXRCPD0O6O7alqPUVWYHA018jrfbt-cqv74ozE&components=hosted-buttons&disable-funding=venmo&currency=EUR"></script>
+
   <style>
-    * { box-sizing: border-box; }
+    * {
+      box-sizing: border-box;
+    }
 
     body {
       margin: 0;
@@ -39,7 +46,9 @@
       color: #39c5ff;
     }
 
-    h2 { color: #39c5ff; }
+    h2 {
+      color: #39c5ff;
+    }
 
     .subtitle {
       font-size: 21px;
@@ -47,7 +56,7 @@
     }
 
     .panel {
-      margin-top: 55px;
+      margin-top: 35px;
       padding: 30px;
       background: #142238;
       border: 1px solid #25415f;
@@ -65,6 +74,14 @@
       color: #39c5ff;
     }
 
+    .paypal-area {
+      max-width: 420px;
+      margin: 30px auto 15px;
+      padding: 20px;
+      background: #ffffff;
+      border-radius: 12px;
+    }
+
     footer {
       padding: 30px 15px;
       text-align: center;
@@ -73,7 +90,9 @@
       font-size: 14px;
     }
 
-    footer strong { color: #39c5ff; }
+    footer strong {
+      color: #39c5ff;
+    }
   </style>
 </head>
 
@@ -84,6 +103,7 @@
 </header>
 
 <main>
+
   <h1>Souffleur</h1>
 
   <p class="subtitle">
@@ -126,20 +146,36 @@
   </section>
 
   <section class="panel">
-    <h2>Kostenlos gedacht</h2>
+    <h2>Souffleur freiwillig unterstützen</h2>
 
     <p>
-      Souffleur soll kostenlos zur Verfügung stehen.
-      Weitere Informationen zur Nutzung und
-      Unterstützung folgen mit der Veröffentlichung.
+      Souffleur soll kostenlos für alle zugänglich sein.
+      Wenn dir das Projekt gefällt und du seine
+      Weiterentwicklung unterstützen möchtest,
+      kannst du das freiwillig über PayPal tun.
+    </p>
+
+    <div class="paypal-area">
+      <div id="paypal-container-XT3EAL96FRVJN"></div>
+    </div>
+
+    <p style="text-align:center;">
+      Vielen Dank für deine Unterstützung!
     </p>
   </section>
+
 </main>
 
 <footer>
   <strong>Kirkows Corner</strong><br>
   Souffleur – ein Projekt von Kirkows Corner
 </footer>
+
+<script>
+  paypal.HostedButtons({
+    hostedButtonId: "XT3EAL96FRVJN",
+  }).render("#paypal-container-XT3EAL96FRVJN");
+</script>
 
 </body>
 </html>
