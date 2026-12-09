@@ -1,3 +1,5 @@
+HTML
+
 <!doctype html>
 <html lang="de">
 <head>
@@ -71,6 +73,7 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
 </style>
 </head>
 <body>
+
 <section id="setup">
   <div class="brand">Kirkows Corner präsentiert</div>
   <h1>Souffleur</h1>
@@ -79,17 +82,29 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
 
   <label for="role">Meine Rolle</label>
   <input id="role" value="Einstein" autocomplete="off">
+
   <label for="script">Skript</label>
   <textarea id="script" placeholder="=== AKT 1 ===&#10;ABBY: Guten Abend.&#10;EINSTEIN: Guten Abend."></textarea>
+
   <label for="vw">Vibration: Wörter vor meinem Einsatz: <span id="vwv">7</span></label>
   <input id="vw" type="range" min="3" max="10" step="1" value="7">
+
   <label for="vd">Vibrationsdauer: <span id="vdv">60</span> ms</label>
   <input id="vd" type="range" min="60" max="300" step="10" value="60">
+
   <button id="vt" type="button" style="margin-top:10px">Vibration testen</button>
-  <label style="display:flex;gap:10px;align-items:center;font-weight:400;margin-top:18px"><input id="wt" type="checkbox" style="width:22px;min-height:22px;flex:none"> Auch auf die Smartwatch senden (Benachrichtigung mit Einsatz-Text)</label>
+
+  <label style="display:flex;gap:10px;align-items:center;font-weight:400;margin-top:18px">
+    <input id="wt" type="checkbox" style="width:22px;min-height:22px;flex:none">
+    Auch auf die Smartwatch senden (Benachrichtigung mit Einsatz-Text)
+  </label>
+
   <button id="wtest" type="button" style="margin-top:6px">Uhr testen</button>
+
   <p class="hint" style="margin-top:6px">Die Meldung kommt als Handy-Benachrichtigung und wird von der Uhr-App (z. B. Huawei Health) an die Uhr weitergegeben. Dort Benachrichtigungen für den Browser erlauben und „Stumm, wenn Handy genutzt“ ausschalten.</p>
+
   <button id="go">Souffleur starten</button>
+
   <p class="hint" style="margin-top:14px">Beim Start fragt der Browser nach dem Mikrofon. Android: Vibration und Hinweisbalken. iPhone: nur der Balken. Ohne Spracherkennung schaltest du mit ◀ ▶ oder Antippen weiter.</p>
 
   <section class="info" aria-label="Über Souffleur">
@@ -168,7 +183,12 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
 
 <section id="run">
   <div id="cues" role="alert"></div>
-  <div id="bar"><span id="dot"></span><span id="stat">Bereit</span><span id="ws" style="font-size:13px;color:var(--dim);white-space:nowrap"></span><button id="back" style="min-height:40px;padding:6px 12px">Skript</button></div>
+  <div id="bar">
+    <span id="dot"></span>
+    <span id="stat">Bereit</span>
+    <span id="ws" style="font-size:13px;color:var(--dim);white-space:nowrap"></span>
+    <button id="back" style="min-height:40px;padding:6px 12px">Skript</button>
+  </div>
   <div id="acts"></div>
   <div id="stage"></div>
   <div id="tools">
@@ -180,221 +200,849 @@ button:focus-visible,textarea:focus-visible,input:focus-visible{outline:3px soli
 </section>
 
 <script>
-var G={blocks:[],words:[],acts:[],cues:[],own:[],ptr:0,act:0,cur:-1},fs=28,rec=null,running=false,blocked=false,lock=null;
+var G={blocks:[],words:[],acts:[],cues:[],own:[],ptr:0,act:0,cur:-1};
+var fs=28,rec=null,running=false,blocked=false,lock=null;
 var VW=7,VD=60,WT=false;
+var WN=0;
+
+/* MEDIENPLAYER */
+var mediaAudio=null;
+var mediaAudioUrl=null;
+
+function makeSilentWav(){
+  var rate=8000;
+  var samples=rate/2;
+  var buffer=new ArrayBuffer(44+samples*2);
+  var v=new DataView(buffer);
+
+  function str(pos,s){
+    for(var i=0;i<s.length;i++)
+      v.setUint8(pos+i,s.charCodeAt(i));
+  }
+
+  str(0,"RIFF");
+  v.setUint32(4,36+samples*2,true);
+  str(8,"WAVE");
+  str(12,"fmt ");
+  v.setUint32(16,16,true);
+  v.setUint16(20,1,true);
+  v.setUint16(22,1,true);
+  v.setUint32(24,rate,true);
+  v.setUint32(28,rate*2,true);
+  v.setUint16(32,2,true);
+  v.setUint16(34,16,true);
+  str(36,"data");
+  v.setUint32(40,samples*2,true);
+
+  return new Blob([buffer],{type:"audio/wav"});
+}
+
+function updateMediaMetadata(){
+  if(!("mediaSession" in navigator))return;
+
+  var b=G.cur>=0?G.blocks[G.cur]:null;
+  var speaker=b?(b.mine?$("#role").value.trim():b.who):"Souffleur";
+  var act=G.acts[G.act]?G.acts[G.act].name:"Souffleur";
+
+  try{
+    navigator.mediaSession.metadata=new MediaMetadata({
+      title:speaker+" – Souffleur",
+      artist:"Kirkows Corner",
+      album:act
+    });
+  }catch(e){}
+}
+
+function startMediaSession(){
+  if(!("mediaSession" in navigator))return;
+
+  try{
+    if(!mediaAudio){
+      mediaAudioUrl=URL.createObjectURL(makeSilentWav());
+      mediaAudio=new Audio(mediaAudioUrl);
+      mediaAudio.loop=true;
+      mediaAudio.preload="auto";
+
+      mediaAudio.onpause=function(){
+        if(navigator.mediaSession)
+          navigator.mediaSession.playbackState="paused";
+      };
+
+      mediaAudio.onplay=function(){
+        if(navigator.mediaSession)
+          navigator.mediaSession.playbackState="playing";
+      };
+    }
+
+    updateMediaMetadata();
+
+    navigator.mediaSession.setActionHandler("previoustrack",function(){
+      step(-1);
+    });
+
+    navigator.mediaSession.setActionHandler("nexttrack",function(){
+      step(1);
+    });
+
+    navigator.mediaSession.setActionHandler("play",function(){
+      if(mediaAudio)
+        mediaAudio.play().catch(function(){});
+    });
+
+    navigator.mediaSession.setActionHandler("pause",function(){
+      if(mediaAudio)mediaAudio.pause();
+    });
+
+    navigator.mediaSession.setActionHandler("stop",function(){
+      if(mediaAudio)mediaAudio.pause();
+    });
+
+    mediaAudio.play().then(function(){
+      navigator.mediaSession.playbackState="playing";
+    }).catch(function(e){
+      console.warn("Medienplayer konnte nicht gestartet werden:",e);
+    });
+
+  }catch(e){
+    console.warn("Media Session nicht verfügbar:",e);
+  }
+}
+
+function stopMediaSession(){
+  try{
+    if(mediaAudio){
+      mediaAudio.pause();
+      mediaAudio.currentTime=0;
+    }
+
+    if("mediaSession" in navigator){
+      navigator.mediaSession.playbackState="none";
+      navigator.mediaSession.metadata=null;
+
+      [
+        "previoustrack",
+        "nexttrack",
+        "play",
+        "pause",
+        "stop"
+      ].forEach(function(action){
+        try{
+          navigator.mediaSession.setActionHandler(action,null);
+        }catch(e){}
+      });
+    }
+  }catch(e){}
+}
+
+/* ALLGEMEINE FUNKTIONEN */
+
 function $(s){return document.querySelector(s)}
-function norm(w){return w.toLowerCase().replace(/[^a-zäöüß0-9]/g,"")}
-function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
-function actEnd(a){return a+1<G.acts.length?G.acts[a+1].w0:G.words.length}
+
+function norm(w){
+  return w.toLowerCase().replace(/[^a-zäöüß0-9]/g,"");
+}
+
+function store(k,v){
+  try{
+    if(v===undefined)return localStorage.getItem(k);
+    localStorage.setItem(k,v);
+  }catch(e){
+    return null;
+  }
+}
+
+function actEnd(a){
+  return a+1<G.acts.length?G.acts[a+1].w0:G.words.length;
+}
+
+/* SKRIPT EINLESEN */
 
 function parse(){
-  var roles=$("#role").value.split(",").map(function(s){return s.trim().toLowerCase()}).filter(Boolean);
-  var re=roles.length?new RegExp(roles.map(function(r){return r.replace(/[.*+?^$|()\[\]\\]/g,"\\$&")}).join("|"),"i"):null;
-  G.blocks=[];G.words=[];G.acts=[];G.cues=[];G.own=[];
-  var stage=$("#stage");stage.innerHTML="";var act=-1;
-  function newAct(n){G.acts.push({name:n,b0:G.blocks.length,w0:G.words.length});act=G.acts.length-1}
-  function mk(b){
-    var d=document.createElement("div");d.className="blk"+(b.mine?" mine":"")+(b.dir?" dir":"");
-    var i=G.blocks.length;d.id="b"+i;b.el=d;b.act=act;
-    d.onclick=function(){if(!b.dir&&b.start<b.end)setPtr(b.start)};
-    if(!b.dir){var n=document.createElement("div");n.className="who";n.textContent=b.mine?"Du":b.who;d.appendChild(n)}
-    var p=document.createElement("p");d.appendChild(p);stage.appendChild(d);b.p=p;G.blocks.push(b);return i;
+  var roles=$("#role").value.split(",").map(function(s){
+    return s.trim().toLowerCase();
+  }).filter(Boolean);
+
+  var re=roles.length?new RegExp(roles.map(function(r){
+    return r.replace(/[.*+?^$|()\[\]\\]/g,"\\$&");
+  }).join("|"),"i"):null;
+
+  G.blocks=[];
+  G.words=[];
+  G.acts=[];
+  G.cues=[];
+  G.own=[];
+
+  var stage=$("#stage");
+  stage.innerHTML="";
+  var act=-1;
+
+  function newAct(n){
+    G.acts.push({
+      name:n,
+      b0:G.blocks.length,
+      w0:G.words.length
+    });
+    act=G.acts.length-1;
   }
+
+  function mk(b){
+    var d=document.createElement("div");
+    d.className="blk"+(b.mine?" mine":"")+(b.dir?" dir":"");
+
+    var i=G.blocks.length;
+    d.id="b"+i;
+    b.el=d;
+    b.act=act;
+
+    d.onclick=function(){
+      if(!b.dir&&b.start<b.end)setPtr(b.start);
+    };
+
+    if(!b.dir){
+      var n=document.createElement("div");
+      n.className="who";
+      n.textContent=b.mine?"Du":b.who;
+      d.appendChild(n);
+    }
+
+    var p=document.createElement("p");
+    d.appendChild(p);
+    stage.appendChild(d);
+    b.p=p;
+    G.blocks.push(b);
+
+    return i;
+  }
+
   $("#script").value.split(/\n+/).forEach(function(l){
-    l=l.trim();if(!l)return;
+    l=l.trim();
+    if(!l)return;
+
     var a=l.match(/^===\s*(.+?)\s*===$/);
-    if(a){newAct(a[1]);return}
+    if(a){
+      newAct(a[1]);
+      return;
+    }
+
     if(act<0)newAct("Alles");
-    var m=l.match(/^([A-ZÄÖÜ][A-ZÄÖÜ'’. -]{1,20}):\s*(.*)$/),last=G.blocks[G.blocks.length-1];
-    if(!m&&last&&!last.dir&&!/^\(/.test(l)&&last.act===act){addText(last,last.p,l);last.end=G.words.length;return}
-    if(m){var b={who:m[1].trim(),mine:roles.indexOf(m[1].trim().toLowerCase())>-1,start:G.words.length};mk(b);addText(b,b.p,m[2]);b.end=G.words.length;
-      if(b.mine&&b.end>b.start)G.own.push(b)}
-    else{var d={who:"",dir:true,start:G.words.length,end:G.words.length};mk(d);d.p.textContent=l;
-      if(re&&re.test(l))G.cues.push({at:Math.max(G.acts[act].w0,G.words.length-6),text:l.replace(/[()]/g,"")})}
+
+    var m=l.match(/^([A-ZÄÖÜ][A-ZÄÖÜ'’. -]{1,20}):\s*(.*)$/);
+    var last=G.blocks[G.blocks.length-1];
+
+    if(!m&&last&&!last.dir&&!/^\(/.test(l)&&last.act===act){
+      addText(last,last.p,l);
+      last.end=G.words.length;
+      return;
+    }
+
+    if(m){
+      var b={
+        who:m[1].trim(),
+        mine:roles.indexOf(m[1].trim().toLowerCase())>-1,
+        start:G.words.length
+      };
+
+      mk(b);
+      addText(b,b.p,m[2]);
+      b.end=G.words.length;
+
+      if(b.mine&&b.end>b.start)G.own.push(b);
+
+    }else{
+      var d={
+        who:"",
+        dir:true,
+        start:G.words.length,
+        end:G.words.length
+      };
+
+      mk(d);
+      d.p.textContent=l;
+
+      if(re&&re.test(l)){
+        G.cues.push({
+          at:Math.max(G.acts[act].w0,G.words.length-6),
+          text:l.replace(/[()]/g,"")
+        });
+      }
+    }
   });
+
   function addText(b,p,text){
     var depth=0,dtxt="",dstart=0;
+
     text.split(/\s+/).forEach(function(t){
-      var op=(t.match(/\(/g)||[]).length,cl=(t.match(/\)/g)||[]).length,isDir=depth>0||op>0;
-      var s=document.createElement("span");s.textContent=t+" ";p.appendChild(s);
-      if(isDir){s.className="dr";if(depth===0){dtxt="";dstart=G.words.length}dtxt+=t+" "}
-      else G.words.push({w:norm(t),b:G.blocks.indexOf(b),el:s});
+      var op=(t.match(/\(/g)||[]).length;
+      var cl=(t.match(/\)/g)||[]).length;
+      var isDir=depth>0||op>0;
+
+      var s=document.createElement("span");
+      s.textContent=t+" ";
+      p.appendChild(s);
+
+      if(isDir){
+        s.className="dr";
+        if(depth===0){
+          dtxt="";
+          dstart=G.words.length;
+        }
+        dtxt+=t+" ";
+      }else{
+        G.words.push({
+          w:norm(t),
+          b:G.blocks.indexOf(b),
+          el:s
+        });
+      }
+
       depth=Math.max(0,depth+op-cl);
-      if(isDir&&depth===0&&!b.mine&&re&&re.test(dtxt))G.cues.push({at:Math.max(G.acts[act].w0,dstart-6),text:dtxt.replace(/[()]/g,"").trim()});
+
+      if(isDir&&depth===0&&!b.mine&&re&&re.test(dtxt)){
+        G.cues.push({
+          at:Math.max(G.acts[act].w0,dstart-6),
+          text:dtxt.replace(/[()]/g,"").trim()
+        });
+      }
     });
   }
-  var sp=G.blocks.filter(function(b){return !b.dir&&b.start<b.end});
+
+  var sp=G.blocks.filter(function(b){
+    return !b.dir&&b.start<b.end;
+  });
+
   G.own.forEach(function(o){
-    var i=sp.indexOf(o),t=sp[i-2];
+    var i=sp.indexOf(o);
+    var t=sp[i-2];
+
     if(!t||t.act!==o.act)t=sp[i-1];
     if(!t||t.act!==o.act)t=null;
-    o.warn=true;o.warnAt=t?t.start:G.acts[o.act].w0;o.vibAt=Math.max(G.acts[o.act].w0,o.start-VW);
+
+    o.warn=true;
+    o.warnAt=t?t.start:G.acts[o.act].w0;
+    o.vibAt=Math.max(G.acts[o.act].w0,o.start-VW);
   });
 }
 
+/* AKTE */
+
 function buildActs(){
-  var box=$("#acts");box.innerHTML="";
-  G.acts.forEach(function(a,i){var b=document.createElement("button");b.textContent=a.name;b.onclick=function(){selectAct(i)};box.appendChild(b)});
-}
-function selectAct(i){
-  G.act=i;store("sf2_act",String(i));
-  var bt=$("#acts").children;for(var k=0;k<bt.length;k++)bt[k].className=k===i?"on":"";
-  G.blocks.forEach(function(b){b.el.classList.toggle("hide",b.act!==i)});
-  G.words.forEach(function(w){w.el.className=""});
-  G.cues.forEach(function(c){c.f=false});G.own.forEach(function(o){o.f=false;o.v=false;o.cu=null});$("#cues").innerHTML="";watchClose();
-  if(G.cur>-1)G.blocks[G.cur].el.classList.remove("cur");
-  G.cur=-1;G.ptr=G.acts[i].w0;
-  $("#stage").scrollTop=0;
-  setPtr(G.ptr);
+  var box=$("#acts");
+  box.innerHTML="";
+
+  G.acts.forEach(function(a,i){
+    var b=document.createElement("button");
+    b.textContent=a.name;
+    b.onclick=function(){
+      selectAct(i);
+    };
+    box.appendChild(b);
+  });
 }
 
+function selectAct(i){
+  G.act=i;
+  store("sf2_act",String(i));
+
+  var bt=$("#acts").children;
+
+  for(var k=0;k<bt.length;k++)
+    bt[k].className=k===i?"on":"";
+
+  G.blocks.forEach(function(b){
+    b.el.classList.toggle("hide",b.act!==i);
+  });
+
+  G.words.forEach(function(w){
+    w.el.className="";
+  });
+
+  G.cues.forEach(function(c){
+    c.f=false;
+  });
+
+  G.own.forEach(function(o){
+    o.f=false;
+    o.v=false;
+    o.cu=null;
+  });
+
+  $("#cues").innerHTML="";
+  watchClose();
+
+  if(G.cur>-1)
+    G.blocks[G.cur].el.classList.remove("cur");
+
+  G.cur=-1;
+  G.ptr=G.acts[i].w0;
+  $("#stage").scrollTop=0;
+
+  setPtr(G.ptr);
+  updateMediaMetadata();
+}
+
+/* POSITION UND TEXTFORTSCHRITT */
+
 function setPtr(p){
-  var w0=G.acts[G.act].w0,w1=actEnd(G.act);
+  var w0=G.acts[G.act].w0;
+  var w1=actEnd(G.act);
+
   p=Math.max(w0,Math.min(w1,p));
-  var lo=Math.min(p,G.ptr),hi=Math.max(p,G.ptr);
-  for(var k=lo;k<hi&&k<G.words.length;k++)G.words[k].el.className=k<p?"d":"";
-  if(p<G.ptr){G.cues.forEach(function(c){if(c.at>=p)c.f=false});G.own.forEach(function(o){if(o.warnAt>=p)o.f=false;if(o.vibAt>=p)o.v=false})}
-  G.ptr=p;
-  var w=G.words[Math.min(p,w1-1)];
-  if(w&&w.b!==G.cur){
-    if(G.cur>-1)G.blocks[G.cur].el.classList.remove("cur");
-    G.cur=w.b;var el=G.blocks[G.cur].el;el.classList.add("cur");el.scrollIntoView({block:"center",behavior:"smooth"});
+
+  var lo=Math.min(p,G.ptr);
+  var hi=Math.max(p,G.ptr);
+
+  for(var k=lo;k<hi&&k<G.words.length;k++){
+    G.words[k].el.className=k<p?"d":"";
   }
+
+  if(p<G.ptr){
+    G.cues.forEach(function(c){
+      if(c.at>=p)c.f=false;
+    });
+
+    G.own.forEach(function(o){
+      if(o.warnAt>=p)o.f=false;
+      if(o.vibAt>=p)o.v=false;
+    });
+  }
+
+  G.ptr=p;
+
+  var w=G.words[Math.min(p,w1-1)];
+
+  if(w&&w.b!==G.cur){
+    if(G.cur>-1)
+      G.blocks[G.cur].el.classList.remove("cur");
+
+    G.cur=w.b;
+
+    var el=G.blocks[G.cur].el;
+    el.classList.add("cur");
+    el.scrollIntoView({
+      block:"center",
+      behavior:"smooth"
+    });
+
+    /* MEDIENPLAYER: SPRECHER AKTUALISIEREN */
+    updateMediaMetadata();
+  }
+
   checkCues();
 }
 
+/* EINSATZ-HINWEISE */
+
 function checkCues(){
-  var p=G.ptr,w0=G.acts[G.act].w0,w1=actEnd(G.act);
+  var p=G.ptr;
+  var w0=G.acts[G.act].w0;
+  var w1=actEnd(G.act);
+
   G.cues.forEach(function(c){
     if(c.f||c.at<w0||c.at>=w1)return;
-    if(p>c.at+25){c.f=true;return}
-    if(p>=c.at){c.f=true}
+
+    if(p>c.at+25){
+      c.f=true;
+      return;
+    }
+
+    if(p>=c.at)c.f=true;
   });
+
   G.own.forEach(function(o){
     if(o.act!==G.act)return;
-    if(o.cu&&p<o.warnAt){o.cu.remove();o.cu=null;watchClose(o)}
-    if(p>=o.start){o.f=true;o.v=true}
-    if(p>=o.end){if(o.cu){o.cu.remove();o.cu=null;watchClose(o)}return}
+
+    if(o.cu&&p<o.warnAt){
+      o.cu.remove();
+      o.cu=null;
+      watchClose(o);
+    }
+
+    if(p>=o.start){
+      o.f=true;
+      o.v=true;
+    }
+
+    if(p>=o.end){
+      if(o.cu){
+        o.cu.remove();
+        o.cu=null;
+        watchClose(o);
+      }
+      return;
+    }
+
     if(p>=o.start)return;
-    if(!o.v&&p>=o.vibAt){o.v=true;vib()}
+
+    if(!o.v&&p>=o.vibAt){
+      o.v=true;
+      vib();
+    }
+
     if(!o.f&&o.warn&&p>=o.warnAt){
       o.f=true;
-      var tx=o.p.textContent.replace(/\([^)]*\)/g,"").replace(/\s+/g," ").trim();
+
+      var tx=o.p.textContent
+        .replace(/\([^)]*\)/g,"")
+        .replace(/\s+/g," ")
+        .trim();
+
       cue(tx,"line",o);
     }
   });
 }
-function vib(){try{if(navigator.vibrate)navigator.vibrate(VD)}catch(e){}}
-var WN=0;
+
+function vib(){
+  try{
+    if(navigator.vibrate)navigator.vibrate(VD);
+  }catch(e){}
+}
+
+/* SMARTWATCH */
+
 function watch(t,force,o){
   if((!WT&&!force)||!("Notification" in window)||!navigator.serviceWorker)return;
-  if(Notification.permission!=="granted"){$("#ws").textContent="Uhr ✗ keine Erlaubnis";return}
-  var b=t.length>100?t.slice(0,100)+" …":t,tag=(o?o.el.id:"test")+"-"+Date.now();
+
+  if(Notification.permission!=="granted"){
+    $("#ws").textContent="Uhr ✗ keine Erlaubnis";
+    return;
+  }
+
+  var b=t.length>100?t.slice(0,100)+" …":t;
+  var tag=(o?o.el.id:"test")+"-"+Date.now();
+
   navigator.serviceWorker.ready.then(function(r){
     return r.getNotifications().then(function(a){
-      a.forEach(function(n){n.close()});
-      return r.showNotification("Gleich bist du dran",{body:b,tag:tag,silent:true,icon:"./icons/icon-192.png"});
+      a.forEach(function(n){
+        n.close();
+      });
+
+      return r.showNotification("Gleich bist du dran",{
+        body:b,
+        tag:tag,
+        silent:true,
+        icon:"./icons/icon-192.png"
+      });
     });
   }).then(function(){
-    WN++;$("#ws").textContent="Uhr ✓ "+WN;
-    setTimeout(function(){watchClose(o)},45000);
-  }).catch(function(e){$("#ws").textContent="Uhr ✗ "+((e&&e.name)||"Fehler")});
+    WN++;
+    $("#ws").textContent="Uhr ✓ "+WN;
+
+    setTimeout(function(){
+      watchClose(o);
+    },45000);
+
+  }).catch(function(e){
+    $("#ws").textContent="Uhr ✗ "+((e&&e.name)||"Fehler");
+  });
 }
+
 function watchClose(o){
   if(!("serviceWorker" in navigator))return;
+
   var pre=o?o.el.id+"-":"";
-  navigator.serviceWorker.ready.then(function(r){return r.getNotifications()}).then(function(a){
-    (a||[]).forEach(function(n){if(!pre||n.tag.indexOf(pre)===0)n.close()});
+
+  navigator.serviceWorker.ready.then(function(r){
+    return r.getNotifications();
+  }).then(function(a){
+    (a||[]).forEach(function(n){
+      if(!pre||n.tag.indexOf(pre)===0)n.close();
+    });
   }).catch(function(){});
 }
+
 function cue(t,k,o){
-  var box=$("#cues"),c=document.createElement("div"),s=document.createElement("small");
-  c.className="cu "+k;s.textContent="Gleich bist du dran:";
-  c.appendChild(s);c.appendChild(document.createTextNode(t));box.appendChild(c);if(o)o.cu=c;
-  var f=20;while(box.scrollHeight>box.clientHeight+1&&f>12){f--;c.style.fontSize=f+"px"}
+  var box=$("#cues");
+  var c=document.createElement("div");
+  var s=document.createElement("small");
+
+  c.className="cu "+k;
+  s.textContent="Gleich bist du dran:";
+
+  c.appendChild(s);
+  c.appendChild(document.createTextNode(t));
+  box.appendChild(c);
+
+  if(o)o.cu=c;
+
+  var f=20;
+
+  while(box.scrollHeight>box.clientHeight+1&&f>12){
+    f--;
+    c.style.fontSize=f+"px";
+  }
+
   watch(t,false,o);
 }
 
+/* SPRACHERKENNUNG */
+
 function onSpeech(t){
-  var r=t.split(/\s+/).map(norm).filter(Boolean).slice(-6),L=r.filter(function(x){return x.length>=3}).length;
+  var r=t.split(/\s+/).map(norm).filter(Boolean).slice(-6);
+  var L=r.filter(function(x){
+    return x.length>=3;
+  }).length;
+
   if(r.length<3||L<2)return;
-  var w0=G.acts[G.act].w0,w1=actEnd(G.act),best=-1,bs=0,lo=Math.max(w0,G.ptr-300),hi=Math.min(w1,G.ptr+150);
+
+  var w0=G.acts[G.act].w0;
+  var w1=actEnd(G.act);
+  var best=-1,bs=0;
+  var lo=Math.max(w0,G.ptr-300);
+  var hi=Math.min(w1,G.ptr+150);
+
   for(var p=lo;p<hi;p++){
     var s=0;
-    for(var j=0;j<r.length;j++){var wi=p-(r.length-1-j);if(wi>=0&&r[j].length>=3&&G.words[wi].w===r[j])s++}
-    if(s>bs||(s===bs&&s>0&&best>-1&&Math.abs(p+1-G.ptr)<Math.abs(best+1-G.ptr))){bs=s;best=p}
+
+    for(var j=0;j<r.length;j++){
+      var wi=p-(r.length-1-j);
+
+      if(wi>=0&&r[j].length>=3&&G.words[wi].w===r[j])
+        s++;
+    }
+
+    if(s>bs||(s===bs&&s>0&&best>-1&&Math.abs(p+1-G.ptr)<Math.abs(best+1-G.ptr))){
+      bs=s;
+      best=p;
+    }
   }
+
   if(best<0)return;
+
   var d=best+1-G.ptr;
-  if(d>0&&d<=30){if(bs>=Math.min(3,L))setPtr(best+1)}
-  else if((d>30||d<-8)&&L>=4&&bs>=Math.min(4,L))setPtr(best+1);
-}
-function status(t,warn){$("#stat").textContent=t;$("#dot").className=warn?"":"on"}
-function startRec(){
-  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR){status("Keine Spracherkennung hier – bitte antippen oder ◀ ▶ nutzen",1);return}
-  rec=new SR();rec.lang="de-DE";rec.continuous=true;rec.interimResults=true;
-  rec.onresult=function(e){onSpeech(e.results[e.results.length-1][0].transcript)};
-  rec.onerror=function(e){
-    if(e.error==="not-allowed"||e.error==="service-not-allowed"){blocked=true;status("Mikrofon gesperrt – bitte antippen oder ◀ ▶ nutzen",1)}
-    else if(e.error!=="no-speech"&&e.error!=="aborted")status("Mikrofon: "+e.error,1);
-  };
-  rec.onend=function(){if(running&&!blocked){try{rec.start()}catch(e){}}};
-  try{rec.start();status("Hört zu")}catch(e){status("Mikrofon nicht startbar",1)}
-}
-function step(d){
-  var i=G.cur<0?G.acts[G.act].b0:G.cur+d;
-  while(i>=0&&i<G.blocks.length&&(G.blocks[i].dir||G.blocks[i].act!==G.act||G.blocks[i].start>=G.blocks[i].end))i+=d;
-  if(i>=0&&i<G.blocks.length&&G.blocks[i].act===G.act)setPtr(G.blocks[i].start);
+
+  if(d>0&&d<=30){
+    if(bs>=Math.min(3,L))setPtr(best+1);
+  }else if((d>30||d<-8)&&L>=4&&bs>=Math.min(4,L)){
+    setPtr(best+1);
+  }
 }
 
+function status(t,warn){
+  $("#stat").textContent=t;
+  $("#dot").className=warn?"":"on";
+}
+
+function startRec(){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+
+  if(!SR){
+    status("Keine Spracherkennung hier – bitte antippen oder ◀ ▶ nutzen",1);
+    return;
+  }
+
+  rec=new SR();
+  rec.lang="de-DE";
+  rec.continuous=true;
+  rec.interimResults=true;
+
+  rec.onresult=function(e){
+    onSpeech(e.results[e.results.length-1][0].transcript);
+  };
+
+  rec.onerror=function(e){
+    if(e.error==="not-allowed"||e.error==="service-not-allowed"){
+      blocked=true;
+      status("Mikrofon gesperrt – bitte antippen oder ◀ ▶ nutzen",1);
+    }else if(e.error!=="no-speech"&&e.error!=="aborted"){
+      status("Mikrofon: "+e.error,1);
+    }
+  };
+
+  rec.onend=function(){
+    if(running&&!blocked){
+      try{
+        rec.start();
+      }catch(e){}
+    }
+  };
+
+  try{
+    rec.start();
+    status("Hört zu");
+  }catch(e){
+    status("Mikrofon nicht startbar",1);
+  }
+}
+
+/* MANUELLES WEITERSCHALTEN */
+
+function step(d){
+  var i=G.cur<0?G.acts[G.act].b0:G.cur+d;
+
+  while(i>=0&&i<G.blocks.length&&(
+    G.blocks[i].dir||
+    G.blocks[i].act!==G.act||
+    G.blocks[i].start>=G.blocks[i].end
+  )){
+    i+=d;
+  }
+
+  if(i>=0&&i<G.blocks.length&&G.blocks[i].act===G.act){
+    setPtr(G.blocks[i].start);
+  }
+}
+
+/* START */
+
 $("#go").onclick=function(){
-  store("sf2_script",$("#script").value);store("sf2_role",$("#role").value);VW=+$("#vw").value;VD=+$("#vd").value;store("sf2_vw",String(VW));store("sf2_vd",String(VD));WT=$("#wt").checked;store("sf2_wt",WT?"1":"0");
-  parse();if(!G.words.length)return;
+  store("sf2_script",$("#script").value);
+  store("sf2_role",$("#role").value);
+
+  VW=+$("#vw").value;
+  VD=+$("#vd").value;
+
+  store("sf2_vw",String(VW));
+  store("sf2_vd",String(VD));
+
+  WT=$("#wt").checked;
+  store("sf2_wt",WT?"1":"0");
+
+  parse();
+
+  if(!G.words.length)return;
+
   buildActs();
-  $("#setup").style.display="none";$("#run").style.display="flex";$("#stage").style.fontSize=fs+"px";
-  running=true;blocked=false;
-  var a=parseInt(store("sf2_act")||"0",10);selectAct(a>=0&&a<G.acts.length?a:0);
-  status("Starte …",1);startRec();
-  try{if(window.Notification&&Notification.permission==="default")Notification.requestPermission()}catch(e){}
-  try{if(navigator.wakeLock)navigator.wakeLock.request("screen").then(function(l){lock=l}).catch(function(){})}catch(e){}
+
+  $("#setup").style.display="none";
+  $("#run").style.display="flex";
+  $("#stage").style.fontSize=fs+"px";
+
+  running=true;
+  blocked=false;
+
+  var a=parseInt(store("sf2_act")||"0",10);
+
+  selectAct(a>=0&&a<G.acts.length?a:0);
+
+  /* MEDIENPLAYER STARTEN */
+  startMediaSession();
+
+  status("Starte …",1);
+  startRec();
+
+  try{
+    if(window.Notification&&Notification.permission==="default")
+      Notification.requestPermission();
+  }catch(e){}
+
+  try{
+    if(navigator.wakeLock){
+      navigator.wakeLock.request("screen").then(function(l){
+        lock=l;
+      }).catch(function(){});
+    }
+  }catch(e){}
 };
+
+/* ZURÜCK ZUM SKRIPT */
+
 $("#back").onclick=function(){
-  running=false;try{if(rec)rec.stop()}catch(e){}
+  running=false;
+
+  try{
+    if(rec)rec.stop();
+  }catch(e){}
+
+  /* MEDIENPLAYER BEENDEN */
+  stopMediaSession();
+
   watchClose();
-  try{if(lock)lock.release()}catch(e){}
-  $("#run").style.display="none";$("#setup").style.display="block";
+
+  try{
+    if(lock)lock.release();
+  }catch(e){}
+
+  $("#run").style.display="none";
+  $("#setup").style.display="block";
 };
-$("#fm").onclick=function(){fs=Math.max(16,fs-3);$("#stage").style.fontSize=fs+"px"};
-$("#fp").onclick=function(){fs=Math.min(60,fs+3);$("#stage").style.fontSize=fs+"px"};
-$("#prev").onclick=function(){step(-1)};
-$("#next").onclick=function(){step(1)};
+
+/* BEDIENELEMENTE */
+
+$("#fm").onclick=function(){
+  fs=Math.max(16,fs-3);
+  $("#stage").style.fontSize=fs+"px";
+};
+
+$("#fp").onclick=function(){
+  fs=Math.min(60,fs+3);
+  $("#stage").style.fontSize=fs+"px";
+};
+
+$("#prev").onclick=function(){
+  step(-1);
+};
+
+$("#next").onclick=function(){
+  step(1);
+};
+
+/* EINSTELLUNGEN LADEN */
+
 (function(){
-  var s=store("sf2_script"),r=store("sf2_role"),w=store("sf2_vw"),d=store("sf2_vd");
-  if(s)$("#script").value=s;if(r)$("#role").value=r;
-  if(w)$("#vw").value=w;if(d)$("#vd").value=d;
-  if(store("sf2_wt")==="1")$("#wt").checked=true;
-  function upd(){$("#vwv").textContent=$("#vw").value;$("#vdv").textContent=$("#vd").value}
-  $("#vw").oninput=upd;$("#vd").oninput=upd;upd();
-  $("#vt").onclick=function(){try{if(navigator.vibrate)navigator.vibrate(+$("#vd").value)}catch(e){}};
+  var s=store("sf2_script");
+  var r=store("sf2_role");
+  var w=store("sf2_vw");
+  var d=store("sf2_vd");
+
+  if(s)$("#script").value=s;
+  if(r)$("#role").value=r;
+  if(w)$("#vw").value=w;
+  if(d)$("#vd").value=d;
+
+  if(store("sf2_wt")==="1")
+    $("#wt").checked=true;
+
+  function upd(){
+    $("#vwv").textContent=$("#vw").value;
+    $("#vdv").textContent=$("#vd").value;
+  }
+
+  $("#vw").oninput=upd;
+  $("#vd").oninput=upd;
+  upd();
+
+  $("#vt").onclick=function(){
+    try{
+      if(navigator.vibrate)
+        navigator.vibrate(+$("#vd").value);
+    }catch(e){}
+  };
+
   $("#wtest").onclick=function(){
-    var go=function(){watch("Test: So sieht dein Einsatz auf der Uhr aus.",true)};
-    try{if(window.Notification&&Notification.permission==="default")Notification.requestPermission().then(go);else go()}catch(e){}
+    var go=function(){
+      watch("Test: So sieht dein Einsatz auf der Uhr aus.",true);
+    };
+
+    try{
+      if(window.Notification&&Notification.permission==="default")
+        Notification.requestPermission().then(go);
+      else go();
+    }catch(e){}
   };
 })();
 
-try {
+/* PAYPAL */
+
+try{
   if(window.paypal&&paypal.HostedButtons){
-    paypal.HostedButtons({hostedButtonId:"XT3EAL96FRVJN"}).render("#paypal-container-XT3EAL96FRVJN");
+    paypal.HostedButtons({
+      hostedButtonId:"XT3EAL96FRVJN"
+    }).render("#paypal-container-XT3EAL96FRVJN");
   }
-} catch(e) {
+}catch(e){
   var pp=document.getElementById("paypal-container-XT3EAL96FRVJN");
-  if(pp)pp.textContent="Der PayPal-Button konnte gerade nicht geladen werden. Bitte später erneut versuchen.";
+
+  if(pp){
+    pp.textContent="Der PayPal-Button konnte gerade nicht geladen werden. Bitte später erneut versuchen.";
+  }
 }
-if ("serviceWorker" in navigator) {
-  window.addEventListener("load", function () {
-    navigator.serviceWorker.register("./sw.js").catch(function (err) {
-      console.warn("Service Worker konnte nicht registriert werden:", err);
+
+/* SERVICE WORKER */
+
+if("serviceWorker" in navigator){
+  window.addEventListener("load",function(){
+    navigator.serviceWorker.register("./sw.js").catch(function(err){
+      console.warn("Service Worker konnte nicht registriert werden:",err);
     });
   });
 }
