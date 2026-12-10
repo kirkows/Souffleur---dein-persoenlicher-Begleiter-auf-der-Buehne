@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0a0c">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Souffleur">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
+<link rel="apple-touch-icon" href="./icons/icon-192.png">
+<meta name="description" content="Souffleur – dein persönlicher Begleiter auf der Bühne. Ein Projekt von Kirkows Corner.">
+<title>Souffleur – Kirkows Corner</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<script src="https://www.paypal.com/sdk/js?client-id=BAAJVmvePWM5-nxzHY4UPv1onsYgKFn8Ws2M6hmzs5ArgXRCPD0O6O7alqPUVWYHA018jrfbt-cqv74ozE&components=hosted-buttons&disable-funding=venmo&currency=EUR"></script>
+<style>
+:root{--bg:#0a0a0c;--panel:#16181d;--line:#272a33;--txt:#e9e6df;--dim:#a0a5b1;--own:#ffd23f;--act:#4cc2ff;--cue:#e5251b;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}
+html,body{min-height:100%;margin:0}
+body{background:var(--bg);color:var(--txt);font-family:"Atkinson Hyperlegible",Verdana,system-ui,sans-serif;line-height:1.45}
+#setup{padding:20px 16px 44px;max-width:700px;margin:0 auto}
+body{background:radial-gradient(900px 480px at 50% -80px,rgba(255,210,63,.18),transparent 65%),radial-gradient(700px 420px at 105% 12%,rgba(76,194,255,.11),transparent 60%),var(--bg);background-attachment:fixed}
+.hero{text-align:center;padding:18px 6px 8px}
+.logo{border-radius:20px;box-shadow:0 0 0 1px rgba(255,210,63,.35),0 12px 40px rgba(255,210,63,.25);margin-bottom:12px}
+.brand{font-size:12px;letter-spacing:3px;text-transform:uppercase;color:var(--act);font-weight:700;margin-bottom:6px}
+h1{font-size:44px;line-height:1.05;margin:0 0 8px;letter-spacing:.5px;background:linear-gradient(90deg,#ffe58a,#ffb830 55%,#ff8a3d);-webkit-background-clip:text;background-clip:text;color:transparent}
+.tag{color:var(--txt);font-size:18px;margin:0 0 14px;opacity:.9}
+.badges{list-style:none;display:flex;flex-wrap:wrap;gap:8px;justify-content:center;padding:0;margin:0 0 6px}
+.badges li{font-size:13px;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.05);border:1px solid var(--line);color:var(--txt)}
+.hint{color:var(--dim);font-size:14.5px;margin:0 0 10px}
+.card{margin-top:16px;padding:18px;border:1px solid #2b2f3a;border-radius:20px;background:linear-gradient(180deg,#1b1e26,#14161b);box-shadow:0 14px 34px rgba(0,0,0,.4)}
+.ct{display:flex;align-items:center;gap:10px;font-size:19px;font-weight:700;margin-bottom:10px}
+.n{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border-radius:50%;background:var(--own);color:#111;font-size:15px}
+label{display:block;font-weight:700;margin:14px 0 6px}
+textarea,input{width:100%;background:#0f1014;color:var(--txt);border:1px solid #303542;border-radius:12px;padding:13px;font:inherit;font-size:16px}
+textarea{min-height:240px}
+input[type=range]{padding:0;border:0;background:none;accent-color:var(--own);min-height:32px}
+button{font:inherit;cursor:pointer;border-radius:12px;border:1px solid #303542;background:#1d2029;color:var(--txt);padding:10px 14px;min-height:46px}
+button:focus-visible,textarea:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--own);outline-offset:2px}
+.btn2{margin:8px 8px 4px 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0 4px}
+.chip{border-radius:999px;min-height:40px;padding:6px 14px}
+.chip.on{background:var(--own);color:#111;border-color:var(--own);font-weight:700}
+#go{width:100%;margin-top:20px;min-height:58px;background:linear-gradient(90deg,#ffd23f,#ff9f2e);color:#1a1100;font-weight:700;font-size:20px;border:0;border-radius:16px;box-shadow:0 10px 30px rgba(255,170,40,.35);letter-spacing:.3px}
+.info{margin-top:22px;padding:20px;border:1px solid #2b2f3a;border-radius:20px;background:linear-gradient(180deg,#171a21,#12141a)}
+.info h2{font-size:19px;margin:0 0 8px}
+.info p,.info li{font-size:14px;color:var(--dim)}
+.info a{color:var(--act);overflow-wrap:anywhere}
+.info details{border:1px solid var(--line);border-radius:12px;background:var(--panel);margin-top:10px;padding:12px}
+.info summary{font-weight:700;cursor:pointer;color:var(--txt)}
+.info details p,.info details li{line-height:1.5}
+#paypal-container-XT3EAL96FRVJN{max-width:460px;margin:14px auto 4px;min-height:48px}
+.smallprint{font-size:12px!important;color:var(--dim)!important}
+#run{display:none;height:100dvh;min-height:100%;flex-direction:column}
+#bar,#acts,#tools{display:flex;gap:8px;padding:8px 10px;background:var(--panel);align-items:center}
+#bar{border-bottom:1px solid var(--line)}
+#acts{overflow-x:auto;border-bottom:1px solid var(--line)}
+#acts button{flex:none;min-height:40px}
+#acts button.on{background:var(--own);color:#111;font-weight:700;border-color:var(--own)}
+#dot{width:12px;height:12px;border-radius:50%;background:var(--dim);flex:none}
+#dot.on{background:#3ddc84}
+#stat{flex:1;font-size:14px;color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#stage{flex:1;overflow-y:auto;padding:40vh 14px;scroll-behavior:smooth}
+#tools{border-top:1px solid var(--line);padding-bottom:max(8px,env(safe-area-inset-bottom,0px))}
+#tools button{flex:1;font-size:17px}
+.blk{padding:10px 12px;margin:6px 0;border-left:5px solid transparent;border-radius:6px;color:var(--dim)}
+.blk.hide{display:none}
+.who{font-size:.55em;font-weight:700;margin-bottom:2px}
+.blk p{margin:0}
+.blk.dir{font-style:italic;font-size:.75em}
+.dr{font-style:italic;font-size:.8em}
+.blk.mine{color:var(--own);font-weight:700;border-left-color:var(--own);background:rgba(255,210,63,.08)}
+.blk.cur{border-left-color:var(--txt);color:var(--txt)}
+.blk.mine.cur{color:var(--own);border-left-color:var(--own)}
+.blk span.d{opacity:.38}
+.blk .hl{color:var(--act)}
+#cues{position:fixed;left:8px;right:8px;bottom:70vh;max-height:calc(30vh - env(safe-area-inset-top,0px) - 6px);overflow:hidden;z-index:5;pointer-events:none;display:flex;flex-direction:column;justify-content:flex-end;gap:6px}
+.cu{padding:12px 14px;border-radius:12px;font-weight:700;font-size:20px;line-height:1.3;box-shadow:0 4px 18px rgba(0,0,0,.6)}
+.cu small{display:block;font-size:.7em;opacity:.85;margin-bottom:2px}
+.cu.line{background:var(--cue);color:#fff}
+.cu.dir{background:var(--act);color:#04121a}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 10px}
+.steps span{background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:4px 12px;font-size:14px;color:var(--dim)}
+.steps b{color:var(--own)}
+.set{border:1px solid var(--line);border-radius:12px;background:var(--panel);margin-top:16px;padding:0 14px}
+.set>summary{font-weight:700;cursor:pointer;padding:14px 0;min-height:48px}
+.set h3{font-size:14px;color:var(--act);margin:14px 0 2px;text-transform:uppercase;letter-spacing:1px}
+.set .row{display:flex;gap:10px;align-items:center;font-weight:400;margin:12px 0 4px}
+.set .row input{width:22px;min-height:22px;flex:none}
+.set small{display:block;color:var(--dim);font-size:13px;line-height:1.4;margin:2px 0 8px}
+.set .btn2{margin:6px 0 10px}
+#pz.on{background:var(--cue);border-color:var(--cue);color:#fff;font-weight:700}
+#arm.on{background:var(--own);color:#111;border-color:var(--own)}
+#bar,#acts,#tools{background:linear-gradient(180deg,#1c1f27,#14161b)}
+#acts button{border-radius:999px;padding:8px 18px}
+#tools button{padding:10px 2px;font-weight:700;border-radius:14px}
+.blk{border-radius:12px;background:rgba(255,255,255,.025)}
+.blk.hide{display:none!important}
+body.learn .blk.mine:not(.rev) p{color:transparent;text-shadow:0 0 14px rgba(255,210,63,.55)}
+body.arm #stage{font-size:clamp(34px,10vw,64px)!important;padding:16px 12px;display:flex;flex-direction:column;justify-content:center;gap:14px}
+body.arm .blk{display:none}
+body.arm .blk.cur,body.arm .blk.nxt{display:block}
+body.arm .blk.nxt{border-left-color:var(--own)}
+body.arm #acts{display:none}
+@media(min-width:700px){#setup{padding-top:30px}}
+</style>
+</head>
+<body>
+\1  <header class="hero">
+    <img class="logo" src="./icons/icon-192.png" alt="" width="72" height="72">
+    <div class="brand">Kirkows Corner präsentiert</div>
+    <h1>Souffleur</h1>
+    <p class="tag">Dein persönlicher Begleiter auf der Bühne.</p>
+    <ul class="badges"><li>🎤 Spracherkennung</li><li>📳 Vibration</li><li>⌚ Smartwatch</li><li>🎭 Akte &amp; Rollen</li></ul>
+  </header>
+
+  <div class="card">
+    <div class="ct"><span class="n">1</span> Skript</div>
+    <button id="fl" type="button" class="btn2">📂 Textdatei laden</button>
+    <input id="file" type="file" accept=".txt,.md,text/plain" hidden>
+    <textarea id="script" placeholder="=== AKT 1 ===&#10;ABBY: Guten Abend.&#10;EINSTEIN: Guten Abend."></textarea>
+    <p class="hint" style="margin-top:6px">Eine Zeile pro Sprecher („NAME: Text“). Akte beginnen mit einer Zeile <b>=== AKT 1 ===</b>. Das Skript bleibt auf diesem Handy gespeichert.</p>
+  </div>
+
+  <div class="card">
+    <div class="ct"><span class="n">2</span> Meine Rolle</div>
+    <div id="chips" class="chips"></div>
+    <label for="role" style="margin-top:8px">Rolle (auch mehrere, mit Komma)</label>
+    <input id="role" value="Einstein" autocomplete="off">
+    <p class="hint" style="margin-top:6px">Tippe auf einen Namen aus deinem Skript oder schreibe ihn selbst hinein.</p>
+  </div>
+
+  <details class="set card">
+    <summary>⚙️ Einstellungen</summary>
+    <h3>Einsatz-Hinweis</h3>
+    <label for="nv">Rote Einblendung: Einsätze vorher: <span id="nvv">2</span></label>
+    <input id="nv" type="range" min="1" max="3" step="1" value="2">
+    <label class="row"><input id="lm" type="checkbox"> Lernmodus: meine Zeilen sind verdeckt, bis ich sie gesagt habe (Antippen deckt auf)</label>
+    <h3>Vibration</h3>
+    <label for="vw">Wörter vor meinem Einsatz: <span id="vwv">7</span></label>
+    <input id="vw" type="range" min="3" max="10" step="1" value="7">
+    <label for="vd">Dauer: <span id="vdv">60</span> ms</label>
+    <input id="vd" type="range" min="60" max="300" step="10" value="60">
+    <button id="vt" type="button" class="btn2">Vibration testen</button>
+    <h3>Smartwatch</h3>
+    <label class="row"><input id="wt" type="checkbox"> Einsatz-Text als Benachrichtigung auf die Uhr senden</label>
+    <small>Die Meldung kommt als Handy-Benachrichtigung und wird von der Uhr-App (z. B. Huawei Health) an die Uhr weitergegeben. Dort Benachrichtigungen für den Browser erlauben und „Stumm, wenn Handy genutzt“ ausschalten.</small>
+    <button id="wtest" type="button" class="btn2">Uhr testen</button>
+    <label class="row"><input id="mp" type="checkbox"> Player-Steuerung der Uhr (Vor/Zurück wie ◀ ▶, Play/Pause = Pause in der App, Titel = aktuelle Rolle)</label>
+    <small>Läuft über einen stillen Player im Browser. Auf der Uhr die Musiksteuerung öffnen.</small>
+  </details>
+
+  <button id="go">▶ Souffleur starten</button>
+  <p class="hint" style="margin-top:14px;text-align:center">Beim Start fragt der Browser nach dem Mikrofon. Android: Vibration und Hinweisbalken. iPhone: nur der Balken. Ohne Spracherkennung schaltest du mit ◀ ▶ oder Antippen weiter.</p>
+
+  <section class="info" aria-label="Über Souffleur">\n    <details>\n      <summary>Über das Projekt</summary>\1</details>\n  </section>
+
+  <section class="info" aria-label="Freiwillige Unterstützung">
+    <h2>Souffleur unterstützen</h2>
+    <p>Souffleur ist kostenlos nutzbar. Wenn dir das Projekt hilft und du die Weiterentwicklung unterstützen möchtest, kannst du das freiwillig über PayPal tun. Die Nutzung bleibt auch ohne Unterstützung kostenlos.</p>
+    <div id="paypal-container-XT3EAL96FRVJN"></div>
+    <p class="smallprint">Die Zahlung wird über PayPal abgewickelt. Es gelten die Datenschutz- und Nutzungsbedingungen von PayPal.</p>
+  </section>
+
+  <section class="info" aria-label="Rechtliche Informationen">
+    <details>
+      <summary>Impressum</summary>
+      <p><b>Angaben zum Anbieter</b></p>
+      <p>
+        Kirill Kowatsch<br>
+        Hohenwulscher Hauptstraße 31<br>
+        39629 Bismark<br>
+        Deutschland
+      </p>
+      <p><b>Kontakt</b><br>
+        E-Mail: <a href="mailto:Kirkowscomputer@gmail.com">Kirkowscomputer@gmail.com</a><br>
+        Telefon: <a href="tel:+491603445911">0160 3445911</a>
+      </p>
+      <p><b>Herausgeber:</b> Kirkows Corner</p>
+      <p><b>Projekt:</b> Souffleur – dein persönlicher Begleiter auf der Bühne</p>
+      <p>Dieses Projekt wird privat betrieben und kostenlos zur Verfügung gestellt. Freiwillige Unterstützung ist über PayPal möglich.</p>
+    </details>
+
+    <details>
+      <summary>Datenschutzerklärung</summary>
+      <p><b>1. Verantwortlicher</b></p>
+      <p>Verantwortlich für diese Website ist Kirill Kowatsch, Hohenwulscher Hauptstraße 31, 39629 Bismark, Deutschland. Kontakt: <a href="mailto:Kirkowscomputer@gmail.com">Kirkowscomputer@gmail.com</a>.</p>
+
+      <p><b>2. Hosting über GitHub Pages</b></p>
+      <p>Diese Website wird über GitHub Pages bereitgestellt. Beim Aufruf der Website werden technisch erforderliche Verbindungsdaten verarbeitet, insbesondere die IP-Adresse, Zeitpunkt des Zugriffs sowie Informationen zu Browser und Betriebssystem. Die Verarbeitung erfolgt durch den Hosting-Anbieter zur Bereitstellung und Absicherung der Website. Weitere Informationen findest du in den Datenschutzinformationen von GitHub: <a href="https://docs.github.com/de/site-policy/privacy-policies/github-privacy-statement" target="_blank" rel="noopener noreferrer">GitHub Privacy Statement</a>.</p>
+
+      <p><b>3. Schriftarten von Google Fonts</b></p>
+      <p>Diese Website bindet die Schriftart „Atkinson Hyperlegible“ über Google Fonts ein. Beim Laden der Schriftart wird eine Verbindung zu Servern von Google hergestellt. Dabei kann insbesondere deine IP-Adresse an Google übermittelt werden. Informationen zur Datenverarbeitung findest du in der <a href="https://policies.google.com/privacy?hl=de" target="_blank" rel="noopener noreferrer">Datenschutzerklärung von Google</a>.</p>
+
+      <p><b>4. Skripte und Einstellungen im lokalen Speicher</b></p>
+      <p>Dein eingegebenes Skript sowie deine Einstellungen (Rolle, Vibrationsvorlauf, Vibrationsdauer, Smartwatch- und Player-Optionen sowie zuletzt gewählter Akt) werden mit der localStorage-Funktion im Speicher deines Browsers auf deinem Gerät abgelegt. Diese Daten werden nicht durch einen eigenen Server von Kirkows Corner übertragen. Textdateien, die du lädst, werden nur lokal in deinem Browser gelesen und nicht hochgeladen. Du kannst sie löschen, indem du die Website-Daten bzw. den lokalen Speicher für diese Website in deinem Browser löschst.</p>
+
+      <p><b>5. Mikrofon und Spracherkennung</b></p>
+      <p>Wenn du den Souffleur startest und die Mikrofonberechtigung erteilst, kann die Website die Spracherkennungsfunktion deines Browsers (Web Speech API) verwenden. Die Verarbeitung der Audiodaten und der erkannten Sprache hängt vom Browser, Betriebssystem und dem jeweiligen Anbieter ab. Je nach Implementierung kann eine Verarbeitung auch auf Servern des Browser- oder Spracherkennungsanbieters stattfinden. Kirkows Corner betreibt keinen eigenen Spracherkennungsserver und erhält über diese Website keine Sprachaufnahmen.</p>
+      <p>Du kannst die Mikrofonberechtigung jederzeit in den Einstellungen deines Browsers widerrufen. Ohne Spracherkennung ist eine manuelle Bedienung möglich.</p>
+
+      <p><b>6. Benachrichtigungen und Vibration</b></p>
+      <p>Der Souffleur kann – abhängig von Gerät und Browser – die Benachrichtigungsfunktion des Browsers verwenden. Eine Benachrichtigung wird nur ausgelöst, wenn du die Berechtigung erteilt hast und der Browser dies unterstützt. Die Vibrationsfunktion verwendet die Gerätefunktion navigator.vibrate, sofern verfügbar. Es werden hierfür durch den Souffleur keine eigenen Nutzerprofile angelegt. Wenn du die Option „Auch auf die Smartwatch senden“ aktivierst, wird der Text deines kommenden Einsatzes als Benachrichtigung an dein Betriebssystem übergeben und kann von der App deiner Smartwatch (z. B. Huawei Health) an die Uhr weitergeleitet werden. Die Verarbeitung dort richtet sich nach dem jeweiligen Anbieter. Wenn du die Player-Steuerung aktivierst, spielt die Seite einen stillen Ton ab, damit dein Gerät eine Mediensteuerung anzeigt. Dabei werden keine Daten übertragen.</p>
+
+      <p><b>7. Bildschirm-Wachhaltefunktion</b></p>
+      <p>Während der Nutzung kann die Wake-Lock-Funktion des Browsers angefordert werden, damit der Bildschirm eingeschaltet bleibt. Diese Funktion wird vom Browser und Betriebssystem gesteuert.</p>
+
+      <p><b>8. PayPal</b></p>
+      <p>Für freiwillige Unterstützungen ist ein PayPal Hosted Button eingebunden. Wenn du den PayPal-Button verwendest, wird eine Verbindung zu PayPal hergestellt. Dabei können personenbezogene Daten, insbesondere technische Verbindungsdaten, an PayPal übermittelt werden. Wenn du eine Zahlung durchführst, verarbeitet PayPal die für die Zahlungsabwicklung erforderlichen Daten eigenverantwortlich. Es gelten die Datenschutzinformationen von PayPal: <a href="https://www.paypal.com/de/webapps/mpp/ua/privacy-full" target="_blank" rel="noopener noreferrer">PayPal-Datenschutzerklärung</a>.</p>
+
+      <p><b>9. Empfänger und Speicherdauer</b></p>
+      <p>Die Website selbst verfügt über kein eigenes Nutzerkonto-System und keinen eigenen Server zur Speicherung deiner Skripte. Daten, die durch GitHub, Google, PayPal oder deinen Browser verarbeitet werden, unterliegen den jeweiligen Speicher- und Datenschutzregelungen dieser Anbieter. Auf deren konkrete Speicherdauer hat Kirkows Corner keinen Einfluss.</p>
+
+      <p><b>10. Deine Rechte</b></p>
+      <p>Du hast im Rahmen der gesetzlichen Voraussetzungen insbesondere das Recht auf Auskunft, Berichtigung, Löschung, Einschränkung der Verarbeitung sowie Beschwerde bei einer Datenschutz-Aufsichtsbehörde. Soweit eine Verarbeitung auf einer Einwilligung beruht, kannst du diese mit Wirkung für die Zukunft widerrufen. Für Datenverarbeitungen durch GitHub, Google oder PayPal können deren jeweilige Datenschutzinformationen und Kontaktwege maßgeblich sein.</p>
+
+      <p><b>11. Änderungen</b></p>
+      <p>Diese Datenschutzerklärung kann angepasst werden, wenn sich die Website oder die eingesetzten Dienste ändern.</p>
+      <p class="smallprint">Hinweis: Diese Datenschutzerklärung beschreibt die derzeit vorgesehenen Funktionen und Dienste. Sie ist keine Rechtsberatung und sollte vor einer öffentlichen Nutzung anhand der tatsächlichen Hosting-, Zahlungs- und Browserkonfiguration geprüft werden.</p>
+    </details>
+  </section>
+
+  <p class="smallprint" style="text-align:center;margin-top:22px">© Kirkows Corner · Souffleur</p>
+</section>
+
+<section id="run">
+  <div id="cues" role="alert"></div>
+  <div id="bar"><span id="dot"></span><span id="stat">Bereit</span><span id="ws" style="font-size:13px;color:var(--dim);white-space:nowrap"></span><button id="back" style="min-height:40px;padding:6px 12px">Skript</button></div>
+  <div id="acts"></div>
+  <div id="stage"></div>
+  <div id="tools">
+    <button id="fm" aria-label="Schrift kleiner">A−</button>
+    <button id="fp" aria-label="Schrift größer">A+</button>
+    <button id="prev" aria-label="Voriger Block">◀</button>
+    <button id="pz" aria-label="Spracherkennung pausieren">Pause</button>
+    <button id="next" aria-label="Nächster Block">▶</button>
+    <button id="arm" aria-label="Armband-Modus">⌚</button>
+  </div>
+</section>
+
+<script>
+var G={blocks:[],words:[],acts:[],cues:[],own:[],ptr:0,act:0,cur:-1},fs=28,rec=null,running=false,blocked=false,lock=null;
+var VW=7,VD=60,WT=false;
+function $(s){return document.querySelector(s)}
+function norm(w){return w.toLowerCase().replace(/[^a-zäöüß0-9]/g,"")}
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}}
+function actEnd(a){return a+1<G.acts.length?G.acts[a+1].w0:G.words.length}
+
+function parse(){
+  var roles=$("#role").value.split(",").map(function(s){return s.trim().toLowerCase()}).filter(Boolean);
+  var re=roles.length?new RegExp(roles.map(function(r){return r.replace(/[.*+?^$|()\[\]\\]/g,"\\$&")}).join("|"),"i"):null;
+  G.blocks=[];G.words=[];G.acts=[];G.cues=[];G.own=[];
+  var stage=$("#stage");stage.innerHTML="";var act=-1;
+  function newAct(n){G.acts.push({name:n,b0:G.blocks.length,w0:G.words.length});act=G.acts.length-1}
+  function mk(b){
+    var d=document.createElement("div");d.className="blk"+(b.mine?" mine":"")+(b.dir?" dir":"");
+    var i=G.blocks.length;d.id="b"+i;b.el=d;b.act=act;
+    d.onclick=function(){if(!b.dir&&b.start<b.end){if(b.mine)d.classList.toggle("rev");setPtr(b.start)}};
+    if(!b.dir){var n=document.createElement("div");n.className="who";n.textContent=b.mine?"Du":b.who;d.appendChild(n)}
+    var p=document.createElement("p");d.appendChild(p);stage.appendChild(d);b.p=p;G.blocks.push(b);return i;
+  }
+  $("#script").value.split(/\n+/).forEach(function(l){
+    l=l.trim();if(!l)return;
+    var a=l.match(/^===\s*(.+?)\s*===$/);
+    if(a){newAct(a[1]);return}
+    if(act<0)newAct("Alles");
+    var m=l.match(/^([A-ZÄÖÜ][A-ZÄÖÜ'’. -]{1,20}):\s*(.*)$/),last=G.blocks[G.blocks.length-1];
+    if(!m&&last&&!last.dir&&!/^\(/.test(l)&&last.act===act){addText(last,last.p,l);last.end=G.words.length;return}
+    if(m){var b={who:m[1].trim(),mine:roles.indexOf(m[1].trim().toLowerCase())>-1,start:G.words.length};mk(b);addText(b,b.p,m[2]);b.end=G.words.length;
+      if(b.mine&&b.end>b.start)G.own.push(b)}
+    else{var d={who:"",dir:true,start:G.words.length,end:G.words.length};mk(d);d.p.textContent=l;
+      if(re&&re.test(l))G.cues.push({at:Math.max(G.acts[act].w0,G.words.length-6),text:l.replace(/[()]/g,"")})}
+  });
+  function addText(b,p,text){
+    var depth=0,dtxt="",dstart=0;
+    text.split(/\s+/).forEach(function(t){
+      var op=(t.match(/\(/g)||[]).length,cl=(t.match(/\)/g)||[]).length,isDir=depth>0||op>0;
+      var s=document.createElement("span");s.textContent=t+" ";p.appendChild(s);
+      if(isDir){s.className="dr";if(depth===0){dtxt="";dstart=G.words.length}dtxt+=t+" "}
+      else G.words.push({w:norm(t),b:G.blocks.indexOf(b),el:s});
+      depth=Math.max(0,depth+op-cl);
+      if(isDir&&depth===0&&!b.mine&&re&&re.test(dtxt))G.cues.push({at:Math.max(G.acts[act].w0,dstart-6),text:dtxt.replace(/[()]/g,"").trim()});
+    });
+  }
+  var sp=G.blocks.filter(function(b){return !b.dir&&b.start<b.end});
+  G.own.forEach(function(o){
+    var i=sp.indexOf(o),t=null;
+    for(var k=NV;k>=1&&!t;k--){var c=sp[i-k];if(c&&c.act===o.act)t=c}
+    o.warn=true;o.warnAt=t?t.start:G.acts[o.act].w0;o.vibAt=Math.max(G.acts[o.act].w0,o.start-VW);
+  });
+}
+
+function buildActs(){
+  var box=$("#acts");box.innerHTML="";
+  G.acts.forEach(function(a,i){var b=document.createElement("button");b.textContent=a.name;b.onclick=function(){selectAct(i)};box.appendChild(b)});
+}
+function selectAct(i){
+  G.act=i;store("sf2_act",String(i));
+  var bt=$("#acts").children;for(var k=0;k<bt.length;k++)bt[k].className=k===i?"on":"";
+  G.blocks.forEach(function(b){b.el.classList.toggle("hide",b.act!==i);b.el.classList.remove("rev")});
+  G.words.forEach(function(w){w.el.className=""});
+  G.cues.forEach(function(c){c.f=false});G.own.forEach(function(o){o.f=false;o.v=false;o.cu=null});$("#cues").innerHTML="";watchClose();
+  if(G.cur>-1)G.blocks[G.cur].el.classList.remove("cur");
+  G.cur=-1;G.ptr=G.acts[i].w0;
+  $("#stage").scrollTop=0;
+  setPtr(G.ptr);
+}
+
+function setPtr(p){
+  var w0=G.acts[G.act].w0,w1=actEnd(G.act);
+  p=Math.max(w0,Math.min(w1,p));
+  var lo=Math.min(p,G.ptr),hi=Math.max(p,G.ptr);
+  for(var k=lo;k<hi&&k<G.words.length;k++)G.words[k].el.className=k<p?"d":"";
+  if(p<G.ptr){G.cues.forEach(function(c){if(c.at>=p)c.f=false});G.own.forEach(function(o){if(o.warnAt>=p)o.f=false;if(o.vibAt>=p)o.v=false})}
+  G.ptr=p;
+  var w=G.words[Math.min(p,w1-1)];
+  if(w&&w.b!==G.cur){
+    if(G.cur>-1)G.blocks[G.cur].el.classList.remove("cur");
+    G.cur=w.b;updMeta();var el=G.blocks[G.cur].el;el.classList.add("cur");el.scrollIntoView({block:"center",behavior:"smooth"});
+  }
+  if(document.body.classList.contains("arm"))markNext();
+  checkCues();
+}
+
+function checkCues(){
+  var p=G.ptr,w0=G.acts[G.act].w0,w1=actEnd(G.act);
+  G.cues.forEach(function(c){
+    if(c.f||c.at<w0||c.at>=w1)return;
+    if(p>c.at+25){c.f=true;return}
+    if(p>=c.at){c.f=true}
+  });
+  G.own.forEach(function(o){
+    if(o.act!==G.act)return;
+    if(o.cu&&p<o.warnAt){o.cu.remove();o.cu=null;watchClose(o)}
+    if(p>=o.start){o.f=true;o.v=true}
+    if(p>=o.end){o.el.classList.add("rev");if(o.cu){o.cu.remove();o.cu=null;watchClose(o)}return}
+    if(p>=o.start)return;
+    if(!o.v&&p>=o.vibAt){o.v=true;vib()}
+    if(!o.f&&o.warn&&p>=o.warnAt){
+      o.f=true;
+      var tx=o.p.textContent.replace(/\([^)]*\)/g,"").replace(/\s+/g," ").trim();
+      if(LM)tx=tx.split(" ").slice(0,2).join(" ")+" …";cue(tx,"line",o);
+    }
+  });
+}
+function vib(){try{if(navigator.vibrate)navigator.vibrate(VD)}catch(e){}}
+var MP=false,AUD=null;
+function silentWav(){
+  var n=8000*12,b=new Uint8Array(44+n),dv=new DataView(b.buffer);
+  function w(o,t){for(var i=0;i<t.length;i++)b[o+i]=t.charCodeAt(i)}
+  w(0,"RIFF");dv.setUint32(4,36+n,true);w(8,"WAVE");w(12,"fmt ");dv.setUint32(16,16,true);dv.setUint16(20,1,true);dv.setUint16(22,1,true);
+  dv.setUint32(24,8000,true);dv.setUint32(28,8000,true);dv.setUint16(32,1,true);dv.setUint16(34,8,true);w(36,"data");dv.setUint32(40,n,true);
+  for(var i=44;i<b.length;i++)b[i]=128;
+  return URL.createObjectURL(new Blob([b],{type:"audio/wav"}));
+}
+function updMeta(){
+  if(!MP||!("mediaSession" in navigator)||!window.MediaMetadata||G.cur<0)return;
+  var b=G.blocks[G.cur],nm=b.who.charAt(0)+b.who.slice(1).toLowerCase();
+  try{navigator.mediaSession.metadata=new MediaMetadata({title:b.mine?"Du ("+nm+")":nm,artist:G.acts[G.act].name,album:"Souffleur"})}catch(e){}
+}
+function startPlayer(){
+  if(!MP||!("mediaSession" in navigator))return;
+  if(!AUD){AUD=new Audio(silentWav());AUD.loop=true}
+  AUD.onpause=function(){if(running&&MP)setTimeout(function(){AUD.play().catch(function(){})},400)};
+  AUD.play().then(updMeta).catch(function(){});
+  var ms=navigator.mediaSession;
+  try{
+    ms.setActionHandler("nexttrack",function(){step(1)});
+    ms.setActionHandler("previoustrack",function(){step(-1)});
+    ms.setActionHandler("play",function(){AUD.play().catch(function(){});setPause(!PZ)});
+    ms.setActionHandler("pause",function(){AUD.play().catch(function(){});setPause(!PZ)});
+  }catch(e){}
+}
+function stopPlayer(){
+  if(AUD){AUD.onpause=null;AUD.pause()}
+  try{navigator.mediaSession.metadata=null}catch(e){}
+}
+var WN=0;
+function watch(t,force,o){
+  if((!WT&&!force)||!("Notification" in window)||!navigator.serviceWorker)return;
+  if(Notification.permission!=="granted"){$("#ws").textContent="Uhr ✗ keine Erlaubnis";return}
+  var b=t.length>100?t.slice(0,100)+" …":t,tag=(o?o.el.id:"test")+"-"+Date.now();
+  navigator.serviceWorker.ready.then(function(r){
+    return r.getNotifications().then(function(a){
+      a.forEach(function(n){n.close()});
+      return r.showNotification("Gleich bist du dran",{body:b,tag:tag,silent:true,icon:"./icons/icon-192.png"});
+    });
+  }).then(function(){
+    WN++;$("#ws").textContent="Uhr ✓ "+WN;
+    setTimeout(function(){watchClose(o)},45000);
+  }).catch(function(e){$("#ws").textContent="Uhr ✗ "+((e&&e.name)||"Fehler")});
+}
+function watchClose(o){
+  if(!("serviceWorker" in navigator))return;
+  var pre=o?o.el.id+"-":"";
+  navigator.serviceWorker.ready.then(function(r){return r.getNotifications()}).then(function(a){
+    (a||[]).forEach(function(n){if(!pre||n.tag.indexOf(pre)===0)n.close()});
+  }).catch(function(){});
+}
+function cue(t,k,o){
+  var box=$("#cues"),c=document.createElement("div"),s=document.createElement("small");
+  c.className="cu "+k;s.textContent="Gleich bist du dran:";
+  c.appendChild(s);c.appendChild(document.createTextNode(t));box.appendChild(c);if(o)o.cu=c;
+  var f=20;while(box.scrollHeight>box.clientHeight+1&&f>12){f--;c.style.fontSize=f+"px"}
+  watch(t,false,o);
+}
+
+var NV=2,LM=false;
+function chips(){
+  var names={},re=/^([A-ZÄÖÜ][A-ZÄÖÜ'’. -]{1,20}):/gm,m,t=$("#script").value;
+  while((m=re.exec(t))){var k=m[1].trim();names[k]=(names[k]||0)+1}
+  var box=$("#chips");box.innerHTML="";
+  var cur=$("#role").value.split(",").map(function(x){return x.trim().toLowerCase()});
+  Object.keys(names).sort(function(a,b){return names[b]-names[a]}).forEach(function(n){
+    var nm=n.charAt(0)+n.slice(1).toLowerCase(),b=document.createElement("button");
+    b.type="button";b.className="chip"+(cur.indexOf(n.toLowerCase())>-1?" on":"");b.textContent=nm+" · "+names[n];
+    b.onclick=function(){$("#role").value=nm;chips()};box.appendChild(b);
+  });
+}
+function markNext(){
+  var old=document.querySelector(".blk.nxt");if(old)old.classList.remove("nxt");
+  var n=G.own.filter(function(o){return o.act===G.act&&o.start>G.ptr})[0];
+  if(n)n.el.classList.add("nxt");
+}
+var PZ=false;
+function setPause(v){
+  PZ=v;var b=$("#pz");b.classList.toggle("on",v);b.textContent=v?"Pause: AN":"Pause";
+  if(v)status("Pausiert – Gesprochenes wird ignoriert",1);else if(running&&!blocked)status("Hört zu");
+}
+function lev(a,b,m){
+  if(Math.abs(a.length-b.length)>m)return false;
+  var p=[],i,j;for(j=0;j<=b.length;j++)p[j]=j;
+  for(i=1;i<=a.length;i++){var c=[i];for(j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}
+  return p[b.length]<=m;
+}
+function same(a,b){
+  if(a===b)return true;
+  var n=Math.min(a.length,b.length);
+  if(n<5)return false;
+  return lev(a,b,n>=8?2:1);
+}
+function onSpeech(t){
+  if(PZ)return;
+  var r=t.split(/\s+/).map(norm).filter(Boolean).slice(-6),L=r.filter(function(x){return x.length>=3}).length;
+  if(r.length<3||L<2)return;
+  var w0=G.acts[G.act].w0,w1=actEnd(G.act),best=-1,bs=0,lo=Math.max(w0,G.ptr-300),hi=Math.min(w1,G.ptr+150);
+  for(var p=lo;p<hi;p++){
+    var s=0;
+    for(var j=0;j<r.length;j++){var wi=p-(r.length-1-j);if(wi>=0&&r[j].length>=3&&same(G.words[wi].w,r[j]))s++}
+    if(s>bs||(s===bs&&s>0&&best>-1&&Math.abs(p+1-G.ptr)<Math.abs(best+1-G.ptr))){bs=s;best=p}
+  }
+  if(best<0)return;
+  var d=best+1-G.ptr;
+  if(d>0&&d<=30){if(bs>=Math.min(3,L))setPtr(best+1)}
+  else if((d>30||d<-8)&&L>=4&&bs>=Math.min(4,L))setPtr(best+1);
+}
+function status(t,warn){$("#stat").textContent=t;$("#dot").className=warn?"":"on"}
+function startRec(){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR){status("Keine Spracherkennung hier – bitte antippen oder ◀ ▶ nutzen",1);return}
+  rec=new SR();rec.lang="de-DE";rec.continuous=true;rec.interimResults=true;
+  rec.onresult=function(e){onSpeech(e.results[e.results.length-1][0].transcript)};
+  rec.onerror=function(e){
+    if(e.error==="not-allowed"||e.error==="service-not-allowed"){blocked=true;status("Mikrofon gesperrt – bitte antippen oder ◀ ▶ nutzen",1)}
+    else if(e.error!=="no-speech"&&e.error!=="aborted")status("Mikrofon: "+e.error,1);
+  };
+  rec.onend=function(){if(running&&!blocked){try{rec.start()}catch(e){}}};
+  try{rec.start();status("Hört zu")}catch(e){status("Mikrofon nicht startbar",1)}
+}
+function step(d){
+  var i=G.cur<0?G.acts[G.act].b0:G.cur+d;
+  while(i>=0&&i<G.blocks.length&&(G.blocks[i].dir||G.blocks[i].act!==G.act||G.blocks[i].start>=G.blocks[i].end))i+=d;
+  if(i>=0&&i<G.blocks.length&&G.blocks[i].act===G.act)setPtr(G.blocks[i].start);
+}
+
+$("#go").onclick=function(){
+  store("sf2_script",$("#script").value);store("sf2_role",$("#role").value);VW=+$("#vw").value;VD=+$("#vd").value;store("sf2_vw",String(VW));store("sf2_vd",String(VD));WT=$("#wt").checked;store("sf2_wt",WT?"1":"0");MP=$("#mp").checked;store("sf2_mp",MP?"1":"0");NV=+$("#nv").value;store("sf2_nv",String(NV));LM=$("#lm").checked;store("sf2_lm",LM?"1":"0");document.body.classList.toggle("learn",LM);
+  parse();if(!G.words.length)return;
+  buildActs();
+  $("#setup").style.display="none";$("#run").style.display="flex";$("#stage").style.fontSize=fs+"px";
+  running=true;blocked=false;
+  var a=parseInt(store("sf2_act")||"0",10);selectAct(a>=0&&a<G.acts.length?a:0);startPlayer();
+  setPause(false);status("Starte …",1);startRec();
+  try{if(window.Notification&&Notification.permission==="default")Notification.requestPermission()}catch(e){}
+  try{if(navigator.wakeLock)navigator.wakeLock.request("screen").then(function(l){lock=l}).catch(function(){})}catch(e){}
+};
+$("#back").onclick=function(){
+  running=false;try{if(rec)rec.stop()}catch(e){}
+  watchClose();stopPlayer();
+  try{if(lock)lock.release()}catch(e){}
+  $("#run").style.display="none";$("#setup").style.display="block";
+};
+$("#fm").onclick=function(){fs=Math.max(16,fs-3);$("#stage").style.fontSize=fs+"px"};
+$("#fp").onclick=function(){fs=Math.min(60,fs+3);$("#stage").style.fontSize=fs+"px"};
+$("#prev").onclick=function(){step(-1)};
+$("#pz").onclick=function(){setPause(!PZ)};
+$("#next").onclick=function(){step(1)};
+(function(){
+  var s=store("sf2_script"),r=store("sf2_role"),w=store("sf2_vw"),d=store("sf2_vd");
+  if(s)$("#script").value=s;if(r)$("#role").value=r;
+  if(w)$("#vw").value=w;if(d)$("#vd").value=d;
+  if(store("sf2_wt")==="1")$("#wt").checked=true;
+  if(store("sf2_mp")==="1")$("#mp").checked=true;
+  if(store("sf2_lm")==="1")$("#lm").checked=true;
+  if(store("sf2_nv"))$("#nv").value=store("sf2_nv");
+  function upd(){$("#vwv").textContent=$("#vw").value;$("#vdv").textContent=$("#vd").value;$("#nvv").textContent=$("#nv").value}
+  $("#vw").oninput=upd;$("#vd").oninput=upd;$("#nv").oninput=upd;upd();
+  $("#script").oninput=chips;$("#role").oninput=chips;chips();
+  $("#fl").onclick=function(){$("#file").click()};
+  $("#file").onchange=function(){var f=this.files[0];if(!f)return;var r=new FileReader();r.onload=function(){$("#script").value=String(r.result).replace(/\r\n?/g,"\n");chips()};r.readAsText(f);this.value=""};
+  $("#arm").onclick=function(){document.body.classList.toggle("arm");this.classList.toggle("on");markNext()};
+  $("#vt").onclick=function(){try{if(navigator.vibrate)navigator.vibrate(+$("#vd").value)}catch(e){}};
+  $("#wtest").onclick=function(){
+    var go=function(){watch("Test: So sieht dein Einsatz auf der Uhr aus.",true)};
+    try{if(window.Notification&&Notification.permission==="default")Notification.requestPermission().then(go);else go()}catch(e){}
+  };
+})();
+
+try {
+  if(window.paypal&&paypal.HostedButtons){
+    paypal.HostedButtons({hostedButtonId:"XT3EAL96FRVJN"}).render("#paypal-container-XT3EAL96FRVJN");
+  }
+} catch(e) {
+  var pp=document.getElementById("paypal-container-XT3EAL96FRVJN");
+  if(pp)pp.textContent="Der PayPal-Button konnte gerade nicht geladen werden. Bitte später erneut versuchen.";
+}
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("./sw.js").catch(function (err) {
+      console.warn("Service Worker konnte nicht registriert werden:", err);
+    });
+  });
+}
+</script>
+</body>
+</html>
